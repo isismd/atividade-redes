@@ -6,8 +6,8 @@ WORKDIR /app
 
 RUN git clone https://github.com/isismd/atividade-redes.git .
 
-RUN pip install --no-cache-dir -r atividade-redes/requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 EXPOSE 5000
 
-CMD ["sh", "-c", "python atividade-redes/setup_database.py && python atividade-redes/app.py"]
+CMD ["sh", "-c", "python setup_database.py && python app.py"]
