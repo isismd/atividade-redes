@@ -116,6 +116,7 @@
         );
         background-size: 400% 400%;
         -webkit-background-clip: text;
+        background-clip: text;
         -webkit-text-fill-color: transparent;
         animation: rainbow 3s ease-in-out infinite;
       }
@@ -267,135 +268,21 @@
     </div>
 
     <script>
-      const jokes = [
-        "🦆 O que o pato disse para a pata? Vem quá! 🦆",
-        "🤖 Por que o robô foi ao psicólogo? Porque tinha parafuso solto! 🔩",
-        "🍕 O que a pizza disse para o hambúrguer? Você não tem molho! 😂",
-        "🐸 Por que o sapo não paga imposto? Porque ele é isento! 💰",
-        "🦷 O que o dentista falou para o dente? Não se preocupe, isso não vai doer nada... em mim! 😱",
-        "🐄 O que a vaca faz quando está com frio? Ela vira milk-shake! 🥤",
-        "🍌 Por que a banana foi ao médico? Porque não estava se sentindo muito bem... ela estava meio amarela! 🤒",
-        "🐧 O que o pinguim disse quando ganhou na loteria? Estou gelado de emoção! ❄️",
-        "🎸 Por que a guitarra foi presa? Por distúrbio da paz! 🚔",
-        "🧀 O que o queijo falou quando tirou uma foto? Queeeijo! 📸",
-        "🐌 Por que o caracol comprou um carro esportivo? Para as pessoas falarem: 'Nossa, olha a velocidade daquele caracol!' 🏎️",
-        "🍳 O que o ovo falou para a frigideira? Você me deixa frito! 😵",
-        "🦁 Por que o leão não joga poker na selva? Porque tem muita chita! 🐆",
-        "🍎 O que a maçã falou para o worm? Para de me dar minhoca! 🐛",
-        "🐻 O que você chama de um urso sem orelha? B! (Urso sem 'orelha' = B) 👂",
-        "🚗 Por que o carro foi ao psiquiatra? Porque estava com problema de motor... emocional! 💔",
-        "🐔 Por que a galinha atravessou o playground? Para chegar no outro escorregador! 🛝",
-        "🎭 O que o ator falou quando esqueceu a fala? Essa não está no meu script! 📜",
-        "🐠 Por que o peixe não gosta de jogar tênis? Porque ele tem medo da rede! 🎾",
-        "🍰 O que o bolo falou no aniversário? Hoje é meu dia de brilhar! ✨",
-        "🦒 Por que a girafa não usa gravata? Porque o pescoço é muito comprido para encontrar uma do tamanho certo! 👔",
-        "🍕 O que a pizza falou para o delivery? Você sempre me leva para lugares interessantes! 🏠",
-        "🐙 Por que o polvo é bom em matemática? Porque tem 8 braços para contar! 🧮",
-        "🎪 O que o palhaço falou quando perdeu o emprego? Agora não tenho mais graça! 😢",
-        "🦋 Por que a borboleta não consegue guardar segredo? Porque ela sempre espalha! 🤫",
-      ];
-
-      let currentJokeIndex = -1;
-
-      const jokeEmojis = [
-        "🎭",
-        "😂",
-        "🤣",
-        "😆",
-        "🤪",
-        "😄",
-        "🎪",
-        "🎊",
-        "🎉",
-        "😊",
-      ];
-
-      function generateJoke() {
-        const button = document.getElementById("generateBtn");
-        const jokeText = document.getElementById("jokeText");
-        const jokeCard = document.getElementById("jokeCard");
-        const jokeEmoji = document.getElementById("jokeEmoji");
-
-        // Disable button temporarily
-        button.disabled = true;
-        button.textContent = "😄 Gerando...";
-        button.classList.add("shake");
-
-        // Add fun animations
-        jokeCard.classList.add("wiggle");
-        jokeEmoji.classList.add("shake");
-
-        // Create confetti effect
-        createConfetti();
-
-        setTimeout(() => {
-          // Get random joke (avoid repeating the same joke)
-          let randomIndex;
-          do {
-            randomIndex = Math.floor(Math.random() * jokes.length);
-          } while (randomIndex === currentJokeIndex && jokes.length > 1);
-
-          currentJokeIndex = randomIndex;
-
-          // Update joke text and emoji
-          jokeText.textContent = jokes[randomIndex];
-          jokeEmoji.textContent =
-            jokeEmojis[Math.floor(Math.random() * jokeEmojis.length)];
-
-          // Reset animations
-          jokeCard.classList.remove("wiggle", "joke-card");
-          jokeEmoji.classList.remove("shake");
-          button.classList.remove("shake");
-
-          void jokeCard.offsetWidth; // Trigger reflow
-          jokeCard.classList.add("joke-card");
-
-          // Re-enable button
-          button.disabled = false;
-          button.textContent = "😄 Gerar Piada";
-
-          // Add celebration sound effect (visual)
-          celebrateJoke();
-        }, 1200);
-      }
-
-      function createConfetti() {
-        const colors = [
-          "#ff6b6b",
-          "#4ecdc4",
-          "#45b7d1",
-          "#96ceb4",
-          "#ffeaa7",
-          "#dda0dd",
-        ];
-
-        for (let i = 0; i < 15; i++) {
-          const confetti = document.createElement("div");
-          confetti.className = "confetti";
-          confetti.style.left = Math.random() * 100 + "%";
-          confetti.style.backgroundColor =
-            colors[Math.floor(Math.random() * colors.length)];
-          confetti.style.animationDelay = Math.random() * 2 + "s";
-          confetti.style.animationDuration = Math.random() * 2 + 2 + "s";
-
-          document.body.appendChild(confetti);
-
-          setTimeout(() => {
-            confetti.remove();
-          }, 4000);
+      async function generateJoke() {
+        try {
+          const response = await fetch("/joke");
+          if (!response.ok) {
+            throw new Error("Erro ao buscar piada");
+          }
+          const data = await response.json();
+          document.getElementById("jokeText").textContent = data.texto;
+          document.getElementById("jokeEmoji").textContent = "😂";
+        } catch (error) {
+          console.error(error);
+          document.getElementById("jokeText").textContent =
+            "Erro ao gerar piada. Tente novamente mais tarde.";
+          document.getElementById("jokeEmoji").textContent = "😢";
         }
-      }
-
-      function celebrateJoke() {
-        const jokeCard = document.getElementById("jokeCard");
-
-        // Add rainbow border temporarily
-        jokeCard.style.borderColor = "#ff6b6b";
-        setTimeout(() => (jokeCard.style.borderColor = "#4ecdc4"), 200);
-        setTimeout(() => (jokeCard.style.borderColor = "#45b7d1"), 400);
-        setTimeout(() => (jokeCard.style.borderColor = "#96ceb4"), 600);
-        setTimeout(() => (jokeCard.style.borderColor = "#ffeaa7"), 800);
-        setTimeout(() => (jokeCard.style.borderColor = ""), 1000);
       }
 
       // Add keyboard support
