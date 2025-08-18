@@ -5,9 +5,13 @@ services:
     build: .
     ports:
       - "5000:5000"
+    # ESTA SEÇÃO PRECISA ESTAR CORRETA NO BACKEND
+    # É daqui que o seu Python pega as credenciais com os.getenv()
     environment:
       - DB_HOST=db
-
+      - POSTGRES_DB=piadasdb
+      - POSTGRES_USER=piadasuser
+      - POSTGRES_PASSWORD=minhasenhaforte
     depends_on:
       - db
 
@@ -17,7 +21,6 @@ services:
       - POSTGRES_DB=piadasdb
       - POSTGRES_USER=piadasuser
       - POSTGRES_PASSWORD=minhasenhaforte
-
     volumes:
       - postgres_data:/var/lib/postgresql/data/
 
